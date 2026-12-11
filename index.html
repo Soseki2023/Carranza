@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerta zombi: transmisión urgente</title>
+<meta property="og:title" content="Alerta zombi: transmisión urgente">
+<meta property="og:description" content="Seis cintas, seis candados. ¿Sobrevivirás hasta el final?">
+<meta property="og:type" content="website">
+<meta name="claude:search" content="Juego de escape room online para felicitar un cumpleaños, con aire de videoclub de terror de serie B: seis cintas VHS con candados sencillos sobre zombis, películas de miedo, supervivencia, viajes en el tiempo y fútbol. Cada candado da una letra; con todas se abre la sala final con la felicitación. Noche azul, amarillo intenso y títulos de terror.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: divertido y de miedo de mentira, una sesión de serie B en pleno apocalipsis zombi
+   IDEA: un videoclub abandonado; cada escena es una cinta VHS con su etiqueta
+   PICTURE: el candado de cada cinta, grande, sobre noche azul con líneas de vídeo
+   COLOUR and TYPE: azul noche #0a2a5c, amarillo #ffd400, rojo sangre #c1121f, verde zombi #7bd15a; Creepster + Inter
+   LAYOUT: una columna central de 560px, una cinta por pantalla */
+:root{color-scheme:light dark;--bg:light-dark(#0b2d63,#06183a);--yel:#ffd400;--red:#c1121f;--zom:#7bd15a;--soft:#cfdcf5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:#fff;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),radial-gradient(circle at 50% -10%,#1d4f9e,transparent 60%),var(--bg);background-attachment:fixed}
+h1,h2{font-family:Creepster,Impact,sans-serif;font-weight:400;line-height:1.05;letter-spacing:.02em;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(5vw,16px);background:rgba(0,0,0,.4);font-weight:800;font-size:14px;flex-wrap:wrap}
+.reel{display:flex;gap:6px;flex-wrap:wrap}.reel span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,255,255,.35);font-size:14px}
+.reel span.on{background:var(--yel);color:#111;border-color:var(--yel)}
+.rec{color:#ff5a5a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rec::before{content:"● ";animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+main{max-width:560px;margin:0 auto;padding:clamp(20px,4vw,44px) 16px 60px}
+</style>
+<div class="top"><div class="reel" id="reel" aria-label="Letras conseguidas"></div><div class="rec">REC <span id="clock">00:00</span></div></div>
+
+<style>
+.tape{background:#16171c;border-radius:10px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.label{background:#fbfaf5;color:#1a1a1a;border-radius:6px;padding:22px 20px 20px;position:relative;overflow:hidden}
+.label::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--c)}
+.who{--c:#1c4fa8}.zombi{--c:var(--zom)}.cadiz{--c:var(--yel)}.serieb{--c:var(--red)}.super{--c:#e07b00}
+.scene{font-size:13px;font-weight:800;color:#555}
+.label h2{font-size:clamp(30px,8vw,44px);color:var(--red);margin:4px 0 14px;padding-bottom:12px;border-bottom:2px solid #e4e1d6}
+.who h2{color:#1c4fa8}.cadiz h2{color:#0b2d63}.zombi h2{color:#2f7d1e}
+.label p{margin:0 0 12px}
+.clue{background:#f1efe6;border-left:4px solid var(--c);padding:12px 14px;border-radius:4px;margin:14px 0}
+.big-text{font:800 clamp(26px,8vw,38px)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.18em;text-align:center;margin:16px 0;color:#1a1a1a;overflow-wrap:anywhere}
+.emoji{font-size:clamp(40px,12vw,58px);text-align:center;margin:8px 0}
+ol.q{padding-left:22px;margin:8px 0 14px}ol.q li{margin-bottom:6px}
+.reels{display:flex;justify-content:space-between;padding:12px 40px 2px}.reels i{width:44px;height:44px;border-radius:50%;border:6px solid #2c2e36;background:radial-gradient(#16171c 30%,#3a3d48 32%)}
+</style>
+<main id="app"></main>
+
+<style>
+.lock{margin:20px auto 6px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.shackle{width:110px;height:64px;border:14px solid #9a9aa3;border-bottom:0;border-radius:60px 60px 0 0;margin-bottom:-14px;transition:transform .5s}
+.lock.open .shackle{transform:translateY(-22px) rotate(-14deg);transform-origin:right bottom}
+.body{border-radius:12px;padding:18px;background:linear-gradient(#ffdf3d,#e0b800);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}
+.dial{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dial button{width:52px;height:36px;border:0;border-radius:8px;background:rgba(0,0,0,.18);color:#111;font-size:18px}
+.dial output{width:52px;height:56px;display:grid;place-items:center;background:#0b2d63;color:#fff;border-radius:8px;font:800 30px/1 ui-monospace,monospace}
+.body input{width:100%;height:56px;border:0;border-radius:8px;padding:0 14px;font:800 20px Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;text-align:center;background:#0b2d63;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;width:100%}
+.btn{flex:1 1 160px;min-height:48px;border:0;border-radius:8px;padding:10px 16px;font-weight:800;background:#0b2d63;color:#fff}
+.btn.ghost{background:transparent;color:#0b2d63;border:2px solid #0b2d63}
+.btn:disabled{opacity:.4}
+.msg{min-height:24px;font-weight:700;text-align:center}
+.msg.bad{color:var(--red)}.msg.ok{color:#2f7d1e}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.hints .h{background:#fff6c2;border-radius:6px;padding:10px 12px;font-size:15px;margin:0 0 10px}
+.gotit{background:#0b2d63;color:#fff;border-radius:8px;padding:16px;text-align:center;margin-top:14px}
+.gotit b{display:block;font:400 60px/1 Creepster,Impact,sans-serif;color:var(--yel);margin:6px 0}
+.big{margin-top:16px;min-height:56px;padding:0 34px;border:0;border-radius:40px;background:var(--yel);color:#111;font-weight:800;font-size:18px}
+</style>
+
+<style>
+.intro{text-align:center;background:rgba(0,0,0,.45);border:3px solid var(--yel);border-radius:12px;padding:34px 20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.intro .alert{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:13px;padding:4px 12px;border-radius:4px;animation:blink 1.4s infinite}
+.intro h1{font-size:clamp(48px,14vw,76px);color:var(--zom);margin:14px 0 6px;text-shadow:0 4px 0 #1f4d12}
+.intro p{color:var(--soft);max-width:44ch;margin:12px auto}
+.small{font-size:13px;color:var(--soft);margin-top:18px}
+.final{text-align:center}
+.final h1{font-size:clamp(40px,11vw,64px);color:var(--yel);margin:8px 0 16px}
+.card{background:#fbfaf5;color:#1a1a1a;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.card img,.card svg{display:block;width:100%;height:auto}
+.card .txt{padding:20px 22px 24px;font-size:17px}
+.cita{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;text-align:left;margin:16px 0;padding:14px 16px;border:2px solid #0b2d63;border-radius:8px}
+.cita .cl{font-weight:800;color:#0b2d63}
+.mapa{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;margin:4px 0 16px;border-radius:40px;background:#0b2d63;color:#fff;font-weight:800;text-decoration:none}
+.addr{display:inline-block;margin:6px 0 12px;padding:6px 14px;border-radius:30px;background:rgba(0,0,0,.45);font-size:14px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+<canvas id="confetti"></canvas>
+
+<script>
+{
+/* ===== PERSONALIZA AQUÍ ===== */
+const CONFIG = {
+  nombre: "Conchita",
+  edad: 49,
+  de: "Tus amigos",
+  mensaje: "Has sobrevivido a los zombis, a los Daleks y a todas las cintas del videoclub. 49 años y sigues siendo la mejor superviviente que conocemos. ¡Feliz cumpleaños!",
+  quedada: null,   // {dia:"…", hora:"…", sitio:"…", mapa:"https://…"}
+  imagen: ""
+};
+/* ============================ */
+
+const LOCKS = [
+  {k:"who", t:"La cabina azul", tipo:"txt", r:["TARDIS"], letra:"R",
+   html:`<p>En medio del apocalipsis aparece una cabina de policía azul. Dentro alguien grita: «¡Rápido, entra!». En la puerta hay un cartel con las letras desordenadas:</p>
+   <div class="big-text">S D R A T I</div><p>Ordénalas: es el nombre de la nave del Doctor.</p>`,
+   pistas:["Es más grande por dentro que por fuera.","Empieza por T y acaba en S.","T _ R D _ S"]},
+  {k:"zombi", t:"Manual de supervivencia", tipo:"txt", r:["CABEZA","LACABEZA","ALACABEZA"], letra:"O",
+   html:`<p>En el suelo del supermercado encuentras un manual medio roto. Solo se lee la regla número uno:</p>
+   <div class="clue"><b>Regla 1:</b> Ante un zombi, no pierdas el tiempo. Apunta siempre a la ______.</div>`,
+   pistas:["Es la única forma de pararlos en casi todas las películas.","Está encima del cuello.","Seis letras: C _ _ _ Z A"]},
+  {k:"cadiz", t:"Refugio en el Carranza", tipo:"txt", r:["SUBMARINO"], letra:"C",
+   html:`<p>Los supervivientes se han atrincherado en un estadio de la Tacita de Plata. La contraseña para entrar es el apodo del equipo:</p>
+   <div class="emoji">🟡🌊🎶</div>
+   <div class="clue">Al Cádiz le llaman el «______ amarillo», como la canción de los Beatles.</div>`,
+   pistas:["Es un barco que va por debajo del agua.","S U B _ _ _ _ _ O"]},
+  {k:"serieb", t:"Sesión doble de serie B", tipo:"num", n:2, r:"50", letra:"D",
+   html:`<p>En el videoclub abandonado, la caja fuerte tiene un candado de dos cifras. Hay tres cintas encima del mostrador, con un número borrado en el título:</p>
+   <ol class="q"><li>«Plan ___ del espacio exterior»</li><li>«Viernes ___»</li><li>«___ días después»</li></ol>
+   <div class="clue">Suma los tres números.</div>`,
+   pistas:["Plan 9, la peli de Ed Wood.","Viernes 13 y 28 días después.","9 + 13 + 28 = ?"]},
+  {k:"who", t:"¡Alerta Dalek!", tipo:"txt", r:["EXTERMINAR","EXTERMINATE"], letra:"T",
+   html:`<p>Un Dalek bloquea el pasillo y repite su grito de guerra, pero el traductor lo saca al revés:</p>
+   <div class="big-text">RANIMRETXE</div><p>Léelo del derecho y escribe el grito.</p>`,
+   pistas:["Léelo de derecha a izquierda.","Empieza por EXTER…"]},
+  {k:"super", t:"El búnker", tipo:"num", n:2, r:"49", letra:"O",
+   html:`<p>¡Lo has conseguido! Llegas a un búnker con un candado de dos cifras. En la puerta alguien ha escrito:</p>
+   <div class="clue">Dentro hay <b>7 literas</b>, y en cada litera hemos dejado <b>7 latas</b> de comida. El código es el total de latas.</div>`,
+   pistas:["Multiplica las literas por las latas.","7 × 7 = ?"]}
+];
+const FINAL = {r:["DOCTOR"], pista:"Es como le llaman a él… ¿pero quién?"};
+
+const $ = s=>document.querySelector(s), app=$("#app");
+const norm = s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="escapeConchita";
+let st={step:-1,t0:0,end:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.step=="number")st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+function reel(){$("#reel").innerHTML=LOCKS.map((l,i)=>`<span class="${i<st.step?'on':''}">${i<st.step?l.letra:'?'}</span>`).join("")}
+function tick(){
+  const ms=st.t0?((st.end||Date.now())-st.t0):0, s=Math.floor(ms/1000);
+  $("#clock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+}
+setInterval(tick,1000);
+
+function intro(){
+  app.innerHTML=`<section class="intro"><div class="alert">⚠ ALERTA ZOMBI · TRANSMISIÓN URGENTE</div>
+  <h1>${esc(CONFIG.nombre)}</h1>
+  <p>La ciudad está infestada. Te has refugiado en un viejo videoclub de películas de serie B y solo hay una salida: reproducir seis cintas y abrir sus candados.</p>
+  <p>Cada cinta te dará una letra. Con todas ellas descubrirás quién viene a rescatarte… y una sorpresa al final.</p>
+  <button class="big" id="go">Darle al PLAY ▶</button>
+  <div class="small">Si te atascas, cada cinta tiene pistas. ¡No dejes que te muerdan!</div></section>`;
+  $("#go").onclick=()=>{st={step:0,t0:Date.now(),end:0};save();render()};
+}
+
+function lockUI(l){
+  if(l.tipo=="num") return `<div class="body" id="dials">${Array.from({length:l.n},(_,i)=>`<div class="dial"><button data-d="${i}" data-v="1" aria-label="Subir cifra ${i+1}">▲</button><output id="d${i}">0</output><button data-d="${i}" data-v="-1" aria-label="Bajar cifra ${i+1}">▼</button></div>`).join("")}</div>`;
+  return `<div class="body"><input id="ans" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Escribe la respuesta" aria-label="Respuesta"></div>`;
+}
+
+function scene(i){
+  const l=i<LOCKS.length?LOCKS[i]:null;
+  const k=l?l.k:"who", t=l?l.t:"¿Quién viene a rescatarte?";
+  const body=l?l.html:`<p>Has reunido todas las letras. Ordénalas para saber quién viene a rescatarte:</p>
+    <div class="big-text">${LOCKS.map(x=>x.letra).join(" ")}</div><div class="clue">${FINAL.pista}</div>`;
+  const pistas=l?l.pistas:["Viaja en la cabina azul.","D _ _ T _ R"];
+  app.innerHTML=`<article class="tape"><div class="label ${k}"><div class="scene">${l?`Cinta ${i+1} de ${LOCKS.length}`:"Cinta final"}</div><h2>${t}</h2>${body}
+    <div class="lock" id="lock"><div class="shackle"></div>${lockUI(l||{tipo:"txt"})}
+    <div class="row"><button class="btn" id="try">Abrir candado</button><button class="btn ghost" id="hint">Pedir pista</button></div>
+    <div class="msg" id="msg" role="status"></div></div><div class="hints" id="hints"></div><div id="after"></div></div>
+    <div class="reels" aria-hidden="true"><i></i><i></i></div></article>`;
+  let h=0;
+  $("#hint").onclick=()=>{if(h<pistas.length){$("#hints").insertAdjacentHTML("beforeend",`<div class="h">💡 ${pistas[h++]}</div>`)}if(h>=pistas.length)$("#hint").disabled=true};
+  if(l&&l.tipo=="num"){$("#dials").onclick=e=>{const b=e.target.closest("button");if(!b)return;const o=$("#d"+b.dataset.d);o.textContent=(+o.textContent+ +b.dataset.v+10)%10}}
+  const inp=$("#ans"); if(inp){inp.onkeydown=e=>{if(e.key=="Enter")check()}}
+  $("#try").onclick=check;
+  function check(){
+    const val=l&&l.tipo=="num"?Array.from({length:l.n},(_,q)=>$("#d"+q).textContent).join(""):norm($("#ans").value);
+    const want=[].concat(l?l.r:FINAL.r), ok=want.includes(val), m=$("#msg");
+    if(!ok){m.className="msg bad";m.textContent="¡Grrr! Ese no es… prueba otra vez.";const b=$("#lock .body");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");return}
+    $("#lock").classList.add("open");m.className="msg ok";m.textContent="¡Clic! Candado abierto.";
+    $("#try").disabled=true;$("#hint").disabled=true;
+    if(l){
+      const extra=l.r==="49"?`<p style="margin:8px 0 0">49… ¡como tus años! 🎂</p>`:"";
+      $("#after").innerHTML=`<div class="gotit">Letra conseguida<b>${l.letra}</b>${extra}<button class="big" id="next">Siguiente cinta ▶</button></div>`;
+      st.step=i+1;save();reel();$("#next").onclick=render;
+    } else {st.step=LOCKS.length+1;st.end=Date.now();save();setTimeout(render,900)}
+  }
+}
+
+function cardSVG(){
+  const candles=[0,1,2,3,4].map(c=>{const x=230+c*35;return `<rect x="${x-5}" y="160" width="10" height="38" rx="3" fill="#fff"/><path d="M${x} 138 q8 12 0 20 q-8-8 0-20z" fill="#ffd400"/>`}).join("");
+  return `<svg viewBox="0 0 600 380" role="img" aria-label="Tarjeta de felicitación con una tarta y velas">
+  <rect width="600" height="380" fill="#0b2d63"/>
+  ${Array.from({length:12},(_,b)=>`<rect x="${b*50}" y="0" width="25" height="380" fill="#ffd400" opacity=".08"/>`).join("")}
+  ${Array.from({length:26},(_,s)=>`<circle cx="${(s*89)%600}" cy="${(s*41)%140+10}" r="${s%3?1.4:2.2}" fill="#fff"/>`).join("")}
+  ${candles}
+  <rect x="190" y="198" width="220" height="56" rx="8" fill="#c1121f"/><rect x="170" y="250" width="260" height="70" rx="8" fill="#ffd400"/>
+  <text x="300" y="302" text-anchor="middle" font-family="Creepster,Impact,sans-serif" font-size="46" fill="#0b2d63">${esc(CONFIG.edad)}</text>
+  <text x="300" y="70" text-anchor="middle" font-family="Creepster,Impact,sans-serif" font-size="40" fill="#7bd15a">Feliz cumpleaños</text>
+  <text x="300" y="360" text-anchor="middle" font-family="Creepster,Impact,sans-serif" font-size="36" fill="#fff">${esc(CONFIG.nombre)}</text></svg>`;
+}
+
+function final(){
+  const s=Math.floor((st.end-st.t0)/1000), q=CONFIG.quedada;
+  const cita=q?`<div class="cita"><div class="cl">Día</div><div>${esc(q.dia)}</div><div class="cl">Hora</div><div>${esc(q.hora)}</div><div class="cl">Lugar</div><div>${esc(q.sitio)}</div></div>${q.mapa?`<a class="mapa" href="${esc(q.mapa)}" target="_blank" rel="noopener">📍 Ver en el mapa</a>`:""}`:"";
+  app.innerHTML=`<section class="final"><div class="addr">🧟 Has sobrevivido en ${Math.floor(s/60)} min ${s%60} s</div>
+  <h1>¡Feliz ${esc(CONFIG.edad)} cumpleaños, ${esc(CONFIG.nombre)}!</h1>
+  <div class="card">${CONFIG.imagen?`<img src="${esc(CONFIG.imagen)}" alt="Felicitación">`:cardSVG()}
+  <div class="txt"><p>${esc(CONFIG.mensaje)}</p>${cita}<p><b>— ${esc(CONFIG.de)}</b></p></div></div>
+  <button class="big" id="again">Volver a jugar</button></section>`;
+  $("#again").onclick=()=>{st={step:-1,t0:0,end:0};save();render()};
+  confetti();
+}
+
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=$("#confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const cols=["#ffd400","#ffffff","#1c4fa8","#7bd15a","#c1121f"];
+  const P=Array.from({length:170},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*3,r:Math.random()*6.28,s:5+Math.random()*6,c:cols[Math.random()*5|0]}));
+  let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);
+    for(const p of P){p.y+=p.v;p.x+=Math.sin(p.r+f/20);p.r+=.05;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    if(++f<420)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+function render(){
+  reel();tick();window.scrollTo(0,0);
+  if(st.step<0)intro();else if(st.step>LOCKS.length)final();else scene(st.step);
+}
+render();
+}
+</script>
+</body>
+</html>
